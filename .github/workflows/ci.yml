@@ -25,5 +25,8 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
+      - name: Test package validator
+        run: bash scripts/test-validate.sh
+
       - name: Validate skill package
         run: bash scripts/validate.sh
