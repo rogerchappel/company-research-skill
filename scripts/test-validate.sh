@@ -97,6 +97,26 @@ for blocked_ip in "127.0.0.1" "10.0.0.8" "172.16.0.1" "192.168.1.2" "169.254.1.1
   fi
   expect_fixture_failure "non-public-website-ip-$blocked_ip" "website host must be a public hostname" field "website=\"$ip_url\""
 done
+for public_ip in "8.8.8.8" "2606:4700:4700::1111"; do
+  if [[ $public_ip == *:* ]]; then
+    ip_url="https://[$public_ip]/"
+  else
+    ip_url="https://$public_ip/"
+  fi
+  valid_ip_website=$tmp/valid-public-ip-${public_ip//[^a-zA-Z0-9]/-}
+  copy_package "$valid_ip_website"
+  python3 - "$valid_ip_website/fixtures/company-research-input.json" "$ip_url" <<'PYCASE'
+import json, sys
+path, website = sys.argv[1:]
+with open(path, encoding="utf-8") as handle:
+    value = json.load(handle)
+value.pop("domain", None)
+value["website"] = website
+with open(path, "w", encoding="utf-8") as handle:
+    json.dump(value, handle)
+PYCASE
+  bash "$root/scripts/validate.sh" "$valid_ip_website"
+done
 expect_fixture_failure "unicode-domain" "domain must be a valid primary domain" field 'domain="münich.example"'
 expect_fixture_failure "trailing-dot-domain" "domain must be a valid primary domain" field 'domain="example.com."'
 expect_fixture_failure "empty-company" "company must be a non-empty string" field 'company="  "'
