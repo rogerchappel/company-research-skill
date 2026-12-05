@@ -6,7 +6,7 @@ reviewable company briefs without mixing facts, assumptions, and outreach copy.
 ## Requirements
 
 - Bash
-- Python 3.10 or newer (CI checks Python 3.10 and 3.14)
+- Python 3.10 or newer. CI tests the validator on Python 3.10, 3.12, and 3.14.
 
 ## Quickstart
 
