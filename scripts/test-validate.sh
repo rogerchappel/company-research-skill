@@ -8,7 +8,10 @@ trap 'rm -rf "$tmp"' EXIT
 copy_package() {
   local destination=$1
   mkdir -p "$destination"
-  cp -R "$root/docs" "$root/fixtures" "$root/scripts" "$destination/"
+  cp -R "$root/docs" "$root/fixtures" "$destination/"
+  mkdir -p "$destination/scripts"
+  find "$root/scripts" -maxdepth 1 -type f ! -name 'test-validate.sh' \
+    -exec cp {} "$destination/scripts/" \;
   mkdir -p "$destination/.github/workflows"
   cp "$root/.github/workflows/ci.yml" "$destination/.github/workflows/ci.yml"
   cp "$root/README.md" "$root/SKILL.md" "$root/LICENSE" "$root/SECURITY.md" \
