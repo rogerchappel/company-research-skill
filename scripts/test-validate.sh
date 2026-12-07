@@ -191,6 +191,19 @@ open(path, "w").write(json.dumps(value))
 PY
 bash "$root/scripts/validate.sh" "$valid_public_ip_website"
 
+wrong_type_website=$tmp/wrong-type-website
+copy_package "$wrong_type_website"
+python3 - "$wrong_type_website/fixtures/company-research-input.json" <<'PYCODE'
+import json, sys
+path = sys.argv[1]
+value = json.load(open(path))
+value.pop("domain", None)
+value["website"] = 42
+open(path, "w").write(json.dumps(value))
+PYCODE
+expect_failure "$wrong_type_website" "wrong-type website" \
+  "website must be an absolute http(s) URL"
+
 for invalid_website in \
   "https://example.com:bad-port" \
   "https:// example.com" \
