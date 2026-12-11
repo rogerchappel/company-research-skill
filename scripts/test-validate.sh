@@ -174,7 +174,7 @@ import json, sys
 path = sys.argv[1]
 value = json.load(open(path))
 value.pop("domain", None)
-value["website"] = "http://example.com:8080/company/about?view=full"
+value["website"] = "http://example.com:8080/company/about"
 open(path, "w").write(json.dumps(value))
 PY
 bash "$root/scripts/validate.sh" "$valid_http_website"
@@ -196,7 +196,10 @@ for invalid_website in \
   "https:// example.com" \
   " https://example.com " \
   "https://-example.com" \
-  "https://user:password@example.com"; do
+  "https://user:password@example.com" \
+  "https://example.com/?view=full" \
+  "https://example.com/#section" \
+  "https://example.com/path?view=full#section"; do
   malformed_website=$tmp/malformed-website-${invalid_website//[^a-zA-Z0-9]/-}
   copy_package "$malformed_website"
   python3 - "$malformed_website/fixtures/company-research-input.json" "$invalid_website" <<'PY'

@@ -80,6 +80,8 @@ if website is not None:
         or not parsed.netloc
         or parsed.username is not None
         or parsed.password is not None
+        or parsed.query
+        or parsed.fragment
         or not valid_hostname
     ):
         if ip_address is not None and not ip_address.is_global:
