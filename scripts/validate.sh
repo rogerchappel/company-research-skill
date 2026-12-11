@@ -46,13 +46,15 @@ for field in ("company", "purpose"):
 
 website = value.get("website")
 domain = value.get("domain")
+if website is not None and not isinstance(website, str):
+    raise SystemExit("invalid company research input: website must be an absolute http(s) URL")
 if not any(isinstance(item, str) and item.strip() for item in (website, domain)):
     raise SystemExit("invalid company research input: website or domain must be a non-empty string")
 if website is not None:
     try:
-        parsed = urlsplit(website) if isinstance(website, str) else None
-        hostname = parsed.hostname if parsed else None
-        parsed.port if parsed else None
+        parsed = urlsplit(website)
+        hostname = parsed.hostname
+        parsed.port
     except ValueError:
         parsed = None
         hostname = None
