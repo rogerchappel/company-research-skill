@@ -66,6 +66,7 @@ if website is not None:
             labels = hostname.split(".")
             valid_hostname = (
                 len(hostname) <= 253
+                and len(labels) >= 2
                 and all(
                     len(label) <= 63
                     and re.fullmatch(r"[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?", label)
