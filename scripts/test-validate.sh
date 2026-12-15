@@ -92,6 +92,7 @@ expect_fixture_failure "sources-not-list" "requiredSources must be a non-empty l
 expect_fixture_failure "relative-url" "website must be an absolute http(s) URL" field 'website="//example.com/path"'
 expect_fixture_failure "unsupported-scheme" "website must be an absolute http(s) URL" field 'website="ftp://example.com"'
 expect_fixture_failure "missing-hostname" "website must be an absolute http(s) URL" field 'website="https:///path"'
+expect_fixture_failure "single-label-website-hostname" "website must be an absolute http(s) URL" field 'website="https://localhost"'
 for blocked_ip in "127.0.0.1" "10.0.0.8" "172.16.0.1" "192.168.1.2" "169.254.1.1" "::1" "fc00::1"; do
   if [[ $blocked_ip == *:* ]]; then
     ip_url="https://[$blocked_ip]/"
