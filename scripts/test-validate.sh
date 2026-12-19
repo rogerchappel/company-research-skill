@@ -121,7 +121,10 @@ with open(path, "w", encoding="utf-8") as handle:
 PYCASE
   bash "$root/scripts/validate.sh" "$valid_ip_website"
 done
-expect_fixture_failure "unicode-domain" "domain must be a valid primary domain" field 'domain="münich.example"'
+expect_fixture_failure "numeric-final-domain" "domain must be a valid primary domain" field 'domain="example.123"'
+expect_fixture_failure "numeric-final-website-host" "website must be an absolute http(s) URL" field 'website="https://example.123"'
+expect_fixture_failure "numeric-ip-like-domain" "domain must be a valid primary domain" field 'domain="192.168.1.1"'
+expect_fixture_failure "numeric-ip-like-website-host" "website host must be a public hostname" field 'website="https://192.168.1.1"'
 expect_fixture_failure "trailing-dot-domain" "domain must be a valid primary domain" field 'domain="example.com."'
 expect_fixture_failure "empty-company" "company must be a non-empty string" field 'company="  "'
 expect_fixture_failure "empty-purpose" "purpose must be a non-empty string" field 'purpose=""'
@@ -146,6 +149,20 @@ expect_failure "$empty_fixture" "empty fixture" \
 
 valid_domain=$tmp/valid-domain
 copy_package "$valid_domain"
+valid_idn_domain=$tmp/valid-idn-domain
+copy_package "$valid_idn_domain"
+python3 - "$valid_idn_domain/fixtures/company-research-input.json" <<'PYCASE'
+import json, sys
+path = sys.argv[1]
+with open(path, encoding="utf-8") as handle:
+    value = json.load(handle)
+value.pop("website", None)
+value["domain"] = "münich.de"
+with open(path, "w", encoding="utf-8") as handle:
+    json.dump(value, handle)
+PYCASE
+bash "$root/scripts/validate.sh" "$valid_idn_domain"
+
 python3 - "$valid_domain/fixtures/company-research-input.json" <<'PY'
 import json, sys
 path = sys.argv[1]

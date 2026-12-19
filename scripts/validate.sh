@@ -30,6 +30,28 @@ import re
 import sys
 from urllib.parse import urlsplit
 
+def valid_dns_name(hostname):
+    """Accept IDNA domains only when their final label is alphabetic."""
+    if len(hostname) > 253 or hostname.endswith("."):
+        return False
+    try:
+        ascii_name = hostname.encode("idna").decode("ascii")
+    except UnicodeError:
+        return False
+    labels = ascii_name.split(".")
+    return (
+        len(labels) >= 2
+        and all(
+            len(label) <= 63
+            and re.fullmatch(r"[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?", label)
+            for label in labels
+        )
+        and (
+            re.fullmatch(r"[A-Za-z]{2,63}", labels[-1]) is not None
+            or labels[-1].startswith("xn--")
+        )
+    )
+
 path = sys.argv[1]
 try:
     with open(path, encoding="utf-8") as handle:
@@ -63,16 +85,7 @@ if website is not None:
             ip_address = ipaddress.ip_address(hostname)
             valid_hostname = ip_address.is_global
         except ValueError:
-            labels = hostname.split(".")
-            valid_hostname = (
-                len(hostname) <= 253
-                and len(labels) >= 2
-                and all(
-                    len(label) <= 63
-                    and re.fullmatch(r"[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?", label)
-                    for label in labels
-                )
-            )
+            valid_hostname = valid_dns_name(hostname)
     if (
         not parsed
         or website != website.strip()
@@ -89,18 +102,7 @@ if website is not None:
             raise SystemExit("invalid company research input: website host must be a public hostname")
         raise SystemExit("invalid company research input: website must be an absolute http(s) URL")
 if domain is not None:
-    labels = domain.split(".") if isinstance(domain, str) else []
-    if (
-        not isinstance(domain, str)
-        or domain != domain.strip()
-        or len(domain) > 253
-        or len(labels) < 2
-        or any(
-            len(label) > 63
-            or not re.fullmatch(r"[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?", label)
-            for label in labels
-        )
-    ):
+    if not isinstance(domain, str) or domain != domain.strip() or not valid_dns_name(domain):
         raise SystemExit("invalid company research input: domain must be a valid primary domain")
 
 sources = value.get("requiredSources")
