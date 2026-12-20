@@ -354,4 +354,18 @@ PYCODE
 expect_failure "$blank_source_item" "blank required source item" \
   "requiredSources must be a non-empty list of non-empty strings"
 
+for invalid_tier in "primary" "News" "official website"; do
+  invalid_tier_dir=$tmp/invalid-tier
+  copy_package "$invalid_tier_dir"
+  python3 - "$invalid_tier_dir/fixtures/company-research-input.json" "$invalid_tier" <<'PYCODE'
+import json, sys
+path, tier = sys.argv[1:]
+value = json.load(open(path))
+value["requiredSources"] = [tier]
+open(path, "w").write(json.dumps(value))
+PYCODE
+  expect_failure "$invalid_tier_dir" "invalid source tier: $invalid_tier" \
+    "requiredSources entries must use exactly Primary, Registry, or Secondary"
+done
+
 echo "company-research-skill validation tests ok"
