@@ -14,7 +14,8 @@ Ask for missing essentials before researching:
   `example.com` (at least one required; website paths are allowed, while domains
   omit schemes, paths, ports, and whitespace)
 - `purpose`: non-empty research purpose (required)
-- `requiredSources`: non-empty list of source categories to consult (required)
+- `requiredSources`: non-empty list of exact `Primary`, `Registry`, or
+  `Secondary` source-tier labels, as defined in `docs/source-policy.md` (required)
 - `scope`, `geography`, and `dateRange`: non-empty strings when supplied (optional)
 
 ## Workflow

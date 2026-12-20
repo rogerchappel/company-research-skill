@@ -15,7 +15,8 @@ bash scripts/validate.sh
 ```
 
 Use the skill instructions in `SKILL.md` with a non-empty `company`, `purpose`,
-and `requiredSources` list, plus at least one of `website` or `domain`. Optional
+and `requiredSources` list containing exact `Primary`, `Registry`, or `Secondary`
+labels, plus at least one of `website` or `domain`. Optional
 `scope`, `geography`, and `dateRange` values must be non-empty strings when
 supplied. `website` accepts a trimmed absolute HTTP(S) URL with a valid hostname
 and port, no whitespace, and no embedded username or password; paths are allowed,

@@ -110,6 +110,13 @@ if not isinstance(sources, list) or not sources or any(
     not isinstance(source, str) or not source.strip() for source in sources
 ):
     raise SystemExit("invalid company research input: requiredSources must be a non-empty list of non-empty strings")
+allowed_tiers = {"Primary", "Registry", "Secondary"}
+invalid_sources = [source for source in sources if source.strip() not in allowed_tiers]
+if invalid_sources:
+    raise SystemExit(
+        "invalid company research input: requiredSources entries must use exactly "
+        "Primary, Registry, or Secondary"
+    )
 
 for field in ("scope", "geography", "dateRange"):
     if field in value and (not isinstance(value[field], str) or not value[field].strip()):
