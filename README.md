@@ -45,7 +45,7 @@ cat fixtures/company-research-input.json
 - `docs/research-brief-template.md` - output template for completed research.
 - `docs/source-policy.md` - source quality tiers and minimum evidence rules.
 - `scripts/validate.sh` - package and Evidence Log contract validation.
-- `scripts/test-validate.sh` - offline positive and negative validation tests.
+- `scripts/test-validate.sh` - authoritative offline positive and negative validation suite, including malformed-package cases.
 
 ## Safety And Limitations
 
@@ -65,12 +65,11 @@ cat fixtures/company-research-input.json
 bash scripts/validate.sh
 ```
 
-CI runs `bash scripts/validate.sh` on every push and pull request, matching the documented quickstart and Verify command. Run `bash scripts/test-validate.sh` locally for the additional offline positive and negative executable coverage.
+CI runs both `bash scripts/test-validate.sh` and `bash scripts/validate.sh` on every push and pull request. The test suite is the authoritative offline positive and negative coverage; `tests/test_validate.sh` is a legacy, narrower duplicate and is not part of CI.
 
 The validation script enforces required release files, the documented company
 research input contract, the Evidence Log table schema, and the exact `Primary`,
-`Registry`, and `Secondary` source-tier vocabulary declared by the source policy. Run the offline executable
-coverage, including malformed-template cases, with:
+`Registry`, and `Secondary` source-tier vocabulary declared by the source policy. Run the offline executable coverage, including malformed-template cases, with:
 
 ```sh
 bash scripts/test-validate.sh

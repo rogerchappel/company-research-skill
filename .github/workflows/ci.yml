@@ -28,5 +28,8 @@ jobs:
       - name: Test package validator
         run: bash scripts/test-validate.sh
 
+      - name: Test tracked validator suite
+        run: bash tests/test_validate.sh
+
       - name: Validate skill package
         run: bash scripts/validate.sh
