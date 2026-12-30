@@ -354,6 +354,20 @@ PYCODE
 expect_failure "$blank_source_item" "blank required source item" \
   "requiredSources must be a non-empty list of non-empty strings"
 
+invalid_source_entry=$tmp/invalid-source-entry
+copy_package "$invalid_source_entry"
+python3 - "$invalid_source_entry/fixtures/company-research-input.json" <<'PYCASE'
+import json, sys
+path = sys.argv[1]
+with open(path, encoding="utf-8") as handle:
+    value = json.load(handle)
+value["requiredSources"] = [1]
+with open(path, "w", encoding="utf-8") as handle:
+    json.dump(value, handle)
+PYCASE
+expect_failure "$invalid_source_entry" "non-object required source entry" \
+  "requiredSources must be a non-empty list of non-empty strings"
+
 for invalid_tier in "primary" "News" "official website"; do
   invalid_tier_dir=$tmp/invalid-tier
   copy_package "$invalid_tier_dir"
